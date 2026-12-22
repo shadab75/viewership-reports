@@ -1,7 +1,7 @@
 
 name: Viewership Reports
 
-run-name: Report ${{ github.event_name == 'workflow_dispatch' && inputs.report_type || (github.event.schedule == '30 5 * * 4' && 'weekly' || 'daily') }} (dry run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }})
+run-name: "Report ${{ github.event_name == 'workflow_dispatch' && inputs.report_type || (github.event.schedule == '30 5 * * 4' && 'weekly' || 'daily') }} (dry run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }})"
 
 on:
   schedule:
