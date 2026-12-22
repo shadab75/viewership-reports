@@ -1,0 +1,49 @@
+
+name: Viewership Reports
+
+run-name: Report ${{ github.event_name == 'workflow_dispatch' && inputs.report_type || (github.event.schedule == '30 5 * * 4' && 'weekly' || 'daily') }} (dry run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }})
+
+on:
+  schedule:
+    - cron: '0 23 * * 5,6,0,1,2'
+    - cron: '30 5 * * 4'
+
+  workflow_dispatch:
+    inputs:
+      report_type:
+        description: 'Select report type'
+        type: choice
+        options:
+          - daily
+          - weekly
+        default: daily
+        required: true
+
+      dry_run:
+        description: 'Run without uploading artifact'
+        type: boolean
+        default: false
+        required: true
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+
+    env:
+      REPORT_TYPE: ${{ github.event_name == 'workflow_dispatch' && inputs.report_type || (github.event.schedule == '30 5 * * 4' && 'weekly' || 'daily') }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build report
+        run: bash scripts/build-report.sh "$REPORT_TYPE"
+
+      - name: Upload report
+        if: ${{ env.DRY_RUN != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: usage-report
+          path: report.md
+
